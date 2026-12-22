@@ -92,7 +92,7 @@ main.app{max-width:none;margin:0;height:100dvh;display:grid;grid-template-column
 .opts.hm{display:flex;flex-wrap:wrap}.info{font-size:11px}
 .msg{grid-area:msg;margin:0}
 .legend{grid-area:legend;margin:0}
-#guide{grid-area:guide;overflow:auto;margin:0;column-count:1;min-height:0}
+#guide{grid-area:guide;overflow:auto;margin:0;min-height:0}
 body[data-mode=guide] .stage{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"prompt bar" "map guide" "msg guide" "legend guide" "opts guide"}
 }
 .frm{display:grid;gap:8px;margin:10px 0}.frm label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -159,6 +159,16 @@ body[data-mode=theory] .mapwrap,body[data-mode=plan] .mapwrap{display:none}
 .pday{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.pday summary{cursor:pointer;font-weight:700}
 .task{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}.task span{flex:1;min-width:160px}.task input{width:20px;height:20px}.task button{padding:5px 12px;font-size:14px}
 @media(min-width:900px){body[data-mode=theory] .stage,body[data-mode=plan] .stage{grid-template-areas:"prompt bar" "guide guide" "msg msg" "legend legend" "opts opts"}}
+body[data-mode=rank] .mapwrap{display:none}
+.rform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}
+.rform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.rform select,.rform input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.wl{display:flex;gap:4px;margin:8px 0}.wl i{display:inline-block;width:24px;height:24px;border-radius:6px;text-align:center;font:700 12px/24px "Trebuchet MS",sans-serif;font-style:normal;color:#fff}
+@media(min-width:900px){body[data-mode=rank] .stage{grid-template-areas:"prompt bar" "guide guide" "msg msg" "legend legend" "opts opts"}}
+body[data-mode=aim] .mapwrap{display:none}
+.lnkbtn{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;text-decoration:none}
+.lnkbtn:hover{border-color:var(--acc)}
+@media(min-width:900px){body[data-mode=aim] .stage{grid-template-areas:"prompt bar" "guide guide" "msg msg" "legend legend" "opts opts"}}
 </style>
 </head>
 <body>
@@ -227,8 +237,8 @@ IDS.forEach(i=>{MAPS[i].p=MAPS[i].pts.split(";").map((t,j)=>{const a=t.split(","
 const KEY="calloutlab-v2";
 const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>fmt(new Date());
-let S={},SEL=new Set(),T=0,pushT=null,X={d:{},nick:{},sr:{},rec:{},notes:{},daily:{},lists:{},rep:{},th:{},plan:null},CFG={list:"",side:"all",diff:"normal",weak:false,goal:20,nick:true,theme:"auto",sound:true,sr:true,lang:"de",hc:false,big:false,cb:false};
-try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");S=d.s||{};T=d.t||0;SEL=new Set((d.sel||[]).filter(i=>MAPS[i]));X={d:{},nick:{},sr:{},rec:{},notes:{},daily:{},lists:{},rep:{},th:{},plan:null,...(d.x||{})};CFG={...CFG,...(d.cfg||{})}}catch(e){}
+let S={},SEL=new Set(),T=0,pushT=null,X={d:{},nick:{},sr:{},rec:{},notes:{},daily:{},lists:{},rep:{},th:{},plan:null,rank:{r:"r1",role:"flex"},log:[],aim:[]},CFG={list:"",side:"all",diff:"normal",weak:false,goal:20,nick:true,theme:"auto",sound:true,sr:true,lang:"de",hc:false,big:false,cb:false};
+try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");S=d.s||{};T=d.t||0;SEL=new Set((d.sel||[]).filter(i=>MAPS[i]));X={d:{},nick:{},sr:{},rec:{},notes:{},daily:{},lists:{},rep:{},th:{},plan:null,rank:{r:"r1",role:"flex"},log:[],aim:[],...(d.x||{})};CFG={...CFG,...(d.cfg||{})}}catch(e){}
 if(!SEL.size)IDS.filter(i=>MAPS[i].pool).forEach(i=>SEL.add(i));
 const blob=()=>({s:S,sel:[...SEL],t:T,x:X,cfg:CFG});
 const save=()=>{T=Date.now();try{localStorage.setItem(KEY,JSON.stringify(blob()))}catch(e){}if(window.queueSync)queueSync()};
@@ -246,8 +256,8 @@ const applyTheme=()=>{if(CFG.theme==="auto")delete document.documentElement.data
 function applyA11y(){const h=document.documentElement;h.classList.toggle("hc",!!CFG.hc);h.classList.toggle("big",!!CFG.big);h.classList.toggle("cb",!!CFG.cb);const dark=CFG.theme==="dark"||(CFG.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);h.classList.toggle("d",dark);h.classList.toggle("l",!dark)}
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyA11y);
 applyTheme();
-const MODES=[["Lernen",[["theory","Theorie"],["plan","Lernplan"],["cards","Karteikarten"],["guide","Guide"],["heat","Heatmap"],["stats","Statistik"],["board","Taktikboard"]]],["Üben",[["name","Benennen"],["find","Finde den Spot"],["path","Wege"],["route","Rotation"],["hear","Hören"],["multi","Mehrfach"],["redo","Fehler wiederholen"],["list","Eigene Listen"]]],["Spielen",[["speed","Speedrun"],["life","Leben"],["duel","Duell"],["daily","Tagesaufgabe"],["test","Map-Test"],["place","Einstufungstest"]]]];
-let mode="name",cur=null,locked=false,score=0,tl=0,tint=null,streak=0,HM=null,GM="summit",D=null,TI=null,lives=3,MIS=[],TS=null,CURMAP=null,ZM={s:1,x:0,y:0},noClick=false,advT=null,advFn=null,DECK=[],DI=0,REV=false;
+const MODES=[["Rank-Push",[["rank","Heute und Rank-Log"],["plan","Plan"],["aim","Aim (Voltaic)"],["theory","Theorie"]]],["Lernen",[["cards","Karteikarten"],["guide","Guide"],["heat","Heatmap"],["stats","Statistik"],["board","Taktikboard"]]],["Üben",[["name","Benennen"],["find","Finde den Spot"],["path","Wege"],["route","Rotation"],["hear","Hören"],["multi","Mehrfach"],["redo","Fehler wiederholen"],["list","Eigene Listen"]]],["Spielen",[["speed","Speedrun"],["life","Leben"],["duel","Duell"],["daily","Tagesaufgabe"],["test","Map-Test"],["place","Einstufungstest"]]]];
+let mode="rank",cur=null,locked=false,score=0,tl=0,tint=null,streak=0,HM=null,GM="summit",D=null,TI=null,lives=3,MIS=[],TS=null,CURMAP=null,ZM={s:1,x:0,y:0},noClick=false,advT=null,advFn=null,DECK=[],DI=0,REV=false;
 const isName=()=>cur&&cur.ask==="name",isFind=()=>cur&&cur.ask==="find",isPath=()=>cur&&cur.ask==="path",isMulti=()=>cur&&cur.ask==="multi",isRoute=()=>cur&&cur.ask==="route";
 const addMis=p=>{if(!MIS.includes(p))MIS.push(p)},delMis=p=>{MIS=MIS.filter(q=>q!==p)};
 const misBtn=o=>{if(MIS.length){const b=mk("button",`Fehler wiederholen (${MIS.length})`);b.onclick=()=>{mode="redo";restart()};o.appendChild(b)}};
@@ -299,7 +309,7 @@ function pool(){
 function stats(){
   const a=allPts(),k=a.filter(p=>(acc(p.k)||0)>=.8&&st(p.k).ok>=2).length,d=X.d[today()]||{n:0},du=a.filter(isDue).length;
   $("stat").innerHTML=`<div>Sicher ${k}/${a.length} · Serie ${streak}</div><div>Heute ${d.n}/${CFG.goal} · Fällig ${du} · ${dayStreak()} Tage in Folge</div>`;
-  $("rep").hidden=!(cur&&cur.p&&!["guide","stats","heat","list","board","cards","theory","plan"].includes(mode));
+  $("rep").hidden=!(cur&&cur.p&&!["guide","stats","heat","list","board","cards","theory","plan","rank","aim"].includes(mode));
 }
 const reg=(p,a)=>el("circle",{cx:p.x,cy:p.y,r:24,class:"rg",...a});
 const hl=(q,c)=>m=>{m.appendChild(reg(q,{r:28,fill:c||"var(--acc)","fill-opacity":.35,stroke:c||"var(--acc)","stroke-width":3,class:"rg pin"}));m.appendChild(el("circle",{cx:q.x,cy:q.y,r:6,fill:c||"var(--acc)",class:"rg"}))};
@@ -354,6 +364,8 @@ function start(){
   stats();
   if(mode==="guide"){guide();return}
   if(mode==="stats"){statsView();return}
+  if(mode==="rank"){rankView();return}
+  if(mode==="aim"){aimView();return}
   if(mode==="theory"){theoryHome();return}
   if(mode==="plan"){planView();return}
   if(mode==="duel"){duelHome();return}
@@ -656,6 +668,8 @@ function merge(c){
   const cr=(c.x&&c.x.rec)||{};Object.keys(cr).forEach(k=>{if(cr[k]>(X.rec[k]||0))X.rec[k]=cr[k]});
   const cn=(c.x&&c.x.notes)||{};Object.keys(cn).forEach(k=>{if(!(k in X.notes))X.notes[k]=cn[k]});
   const cy=(c.x&&c.x.daily)||{};Object.keys(cy).forEach(k=>{if(!X.daily[k]||cy[k].score>X.daily[k].score)X.daily[k]=cy[k]});
+  const ca=(c.x&&c.x.aim)||[];ca.forEach(m=>{if(!X.aim.some(q=>q.t===m.t))X.aim.push(m)});
+  const cg=(c.x&&c.x.log)||[];cg.forEach(m=>{if(!X.log.some(q=>q.t===m.t))X.log.push(m)});if(c.x&&c.x.rank&&(c.t||0)>T)X.rank=c.x.rank;
   const ct=(c.x&&c.x.th)||{};Object.keys(ct).forEach(k=>{const a=X.th[k]||(X.th[k]={});a.read=a.read||ct[k].read;a.ok=a.ok||ct[k].ok;a.best=Math.max(a.best||0,ct[k].best||0)});
   if(c.x&&c.x.plan&&(!X.plan||(c.t||0)>T))X.plan=c.x.plan;
   const cl=(c.x&&c.x.lists)||{};Object.keys(cl).forEach(n=>{if(!X.lists[n])X.lists[n]=cl[n]});
@@ -806,7 +820,7 @@ function testEnd(){
   if(wr.length){g.appendChild(mk("h3","Fehler"));const u=mk("ul");wr.forEach(r=>u.appendChild(mk("li",`${nm(r.p)}: du hast ${r.given} gewählt.`)));g.appendChild(u)}
 }
 /* Einführung */
-const INTRO=[["Willkommen bei CalloutLab","Du lernst Callouts, indem du Ort und Namen verknüpfst. Unter „Lernen“ findest du Karten und Guides, unter „Üben“ verschiedene Quizformen und unter „Spielen“ Wettbewerbe."],["So fängst du an","Wähle links die Maps (Comp-Pool oder alle) und starte unter „Üben“ mit „Benennen“. Die App merkt sich, was du schlecht kannst, und fragt es öfter."],["Gut zu wissen","Mit den Tasten 1 bis 4 antwortest du schnell, Enter überspringt die Pause. Die Karte lässt sich zoomen. Dein Fortschritt liegt im Browser, mit Google Drive kannst du ihn sichern."]];
+const INTRO=[["Willkommen bei CalloutLab","CalloutLab ist dein Werkzeug für den Rank-Push: ein 30-Tage-Plan mit Aim-Training nach Voltaic, Callout-Übungen, Theorie und Ranked-Matches mit Rank-Log. Alles Weitere findest du unter „Lernen“, „Üben“ und „Spielen“."],["So fängst du an","Öffne „Rank-Push“, wähle Rang und Rolle und starte den Plan. Unter „Heute“ siehst du die Aufgaben des Tages mit Startknopf. Trage Ranked-Matches und Benchmarks ein, dann passt sich der Fokus der Woche an."],["Gut zu wissen","Mit den Tasten 1 bis 4 antwortest du schnell, Enter überspringt die Pause. Die Karte lässt sich zoomen. Dein Fortschritt liegt im Browser, mit Google Drive kannst du ihn sichern."]];
 function introShow(){
   let i=0;const ov=mk("div",null,"intro"),bx=mk("div",null,"ibox");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Einführung");ov.appendChild(bx);
   const esc=e=>{if(e.key==="Escape")close()};
@@ -1013,7 +1027,8 @@ function tqEnd(){
 const PLAN_LESSONS=["basics","eco","weapons","aim","move","pos","team","util","roles","attack","defense","mind"];
 const PRACTICE=["M:name|Benennen: 15 Fragen","M:find|Finde den Spot: 15 Fragen","M:path|Wege: 10 Fragen","M:hear|Hören: 10 Fragen","M:multi|Mehrfach: 10 Fragen","M:speed|Speedrun: ein Versuch","M:life|Leben-Modus: ein Versuch","M:route|Rotation: 5 Aufgaben"];
 const OFFLINE=["O:15 Minuten Deathmatch: Fadenkreuz nur auf Kopfhöhe, keine Dauerfeuer-Sprays","O:Schau dir 3 deiner Tode an und schreibe die Ursache auf","O:10 Minuten Schießstand: Bots mit kurzen Bursts, auf Distanz nur Einzelschüsse","O:Nach jedem Match: ein Fehler und ein Vorsatz für das nächste","O:Spiele ein Match mit dem Ziel „immer traden“","O:Rufe in jeder Runde mindestens einen kurzen Callout"];
-function planDays(id){
+function planDays(id,opt){
+  if(id==="push30")return pushDays(opt||X.rank);
   const pm=IDS.filter(i=>MAPS[i].pool),mn=i=>MAPS[i].n;
   if(id==="start7")return[
     ["L:basics","M:name|Benennen: 10 Fragen im Comp-Pool"],
@@ -1034,14 +1049,26 @@ function planDays(id){
     t.push(PRACTICE[i%PRACTICE.length]);if(i%2===1)t.push(OFFLINE[i%OFFLINE.length]);d.push(t)}
   return d;
 }
-const PLANS=[["start7","Start in 7 Tagen","Für Einsteiger: Grundlagen der Theorie und die wichtigsten Callout-Übungen, etwa 20 Minuten pro Tag."],["map14","Map-Meister in 14 Tagen","Ein Zwei-Tages-Rhythmus pro Pool-Map: Lektion, Karteikarten, Benennen und Map-Test."],["push30","Rank-Push in 30 Tagen","Alle zwölf Lektionen, abwechslungsreiche Übungen und Training außerhalb der App, mit einem Wiederholungstag pro Woche."]];
+const PLANS=[["push30","Rank-Push mit Voltaic (30 Tage)","Der Hauptplan: Voltaic-Benchmarks und Aim-Routinen, tägliche Callout-Übungen auf den Pool-Maps, Theorie und Ranked-Matches mit Rank-Log, zugeschnitten auf Rang und Rolle."],["start7","Start in 7 Tagen","Für Einsteiger: Grundlagen der Theorie und die wichtigsten Callout-Übungen, etwa 20 Minuten pro Tag."],["map14","Map-Meister in 14 Tagen","Ein Zwei-Tages-Rhythmus pro Pool-Map: Lektion, Karteikarten, Benennen und Map-Test."]];
 function parseTask(s){const k=s[0],body=s.slice(2),[spec,label]=body.split("|");
   if(k==="L"){const l=LESSON(spec);return{k,spec,label:"Lektion: "+l.title}}
   return{k,spec,label:label||body}}
 function runTask(t){
   if(t.k==="L"){mode="theory";restart();lessonView(t.spec)}
   else if(t.k==="Q"){mode="theory";restart();theoryQuiz(null)}
-  else if(t.k==="M"){const[m,map]=t.spec.split("@");if(map&&MAPS[map])SEL=new Set([map]);mode=m;save();restart()}
+  else if(t.k==="R"){mode="rank";restart()}
+  else if(t.k==="A"){mode="aim";restart()}
+  else if(t.k==="M"){const[m,map]=t.spec.split("@");if(map==="weak")SEL=new Set([weakestMap()]);else if(map&&MAPS[map])SEL=new Set([map]);mode=m;save();restart()}
+}
+const planIsDone=(P,d,ti,t)=>(t.k==="L"&&thLearned(t.spec))||!!P.done[d+","+ti];
+function taskRows(P,days,d,wrap,redraw){
+  days[d].forEach((s,ti)=>{
+    const t=parseTask(s),row=mk("div",null,"task"),cb=document.createElement("input");cb.type="checkbox";cb.checked=planIsDone(P,d,ti,t);cb.setAttribute("aria-label",t.label);
+    cb.disabled=t.k==="L"&&thLearned(t.spec);
+    cb.onchange=()=>{if(cb.checked)P.done[d+","+ti]=true;else delete P.done[d+","+ti];save();redraw()};
+    row.append(cb,mk("span",t.label));
+    if(t.k!=="O"){const b=mk("button","Starten");b.onclick=()=>runTask(t);row.appendChild(b)}
+    wrap.appendChild(row)});
 }
 function planView(){
   const g=$("guide");g.innerHTML="";const o=$("opts");o.innerHTML="";
@@ -1049,10 +1076,11 @@ function planView(){
   const P=X.plan;
   if(!P||!PLANS.find(p=>p[0]===P.id)){
     g.appendChild(mk("p","Wähle einen Plan. Er zeigt dir jeden Tag, was du lernen und üben sollst. Du hakst Aufgaben selbst ab, Lektionen gelten nach bestandenem Quiz automatisch als erledigt.","lp"));
-    PLANS.forEach(([id,name,desc])=>{const c=mk("div",null,"pcard");c.appendChild(mk("b",name));c.appendChild(mk("p",desc));const b=mk("button","Plan starten");b.onclick=()=>{X.plan={id,start:today(),done:{}};save();planView()};c.appendChild(b);g.appendChild(c)});
+    PLANS.forEach(([id,name,desc])=>{const c=mk("div",null,"pcard");c.appendChild(mk("b",name+(id==="push30"?" (empfohlen)":"")));c.appendChild(mk("p",desc));if(id==="push30"){const f=mk("div",null,"rform");f.append(selEl(RANKS,X.rank.r,v=>{X.rank.r=v;save()},"Aktueller Rang"),selEl(ROLES,X.rank.role,v=>{X.rank.role=v;save()},"Deine Rolle"));c.appendChild(f)}
+    const b=mk("button","Plan starten");b.onclick=()=>{X.plan={id,start:today(),done:{},opt:{r:X.rank.r,role:X.rank.role}};save();planView()};c.appendChild(b);g.appendChild(c)});
     return;
   }
-  const days=planDays(P.id),meta=PLANS.find(p=>p[0]===P.id);
+  const days=planDays(P.id,P.opt),meta=PLANS.find(p=>p[0]===P.id);
   const sd=new Date(P.start+"T00:00:00"),nd=new Date(today()+"T00:00:00"),di=Math.max(0,Math.round((nd-sd)/864e5)),cur_=Math.min(di,days.length-1);
   const isDone=(d,ti,t)=>(t.k==="L"&&thLearned(t.spec))||!!P.done[d+","+ti];
   let total=0,dn=0;days.forEach((ts,d)=>ts.forEach((s,ti)=>{total++;if(isDone(d,ti,parseTask(s)))dn++}));
@@ -1063,18 +1091,195 @@ function planView(){
     const wrap=document.createElement("details");wrap.className="pday";wrap.open=open;
     const left=days[d].filter((s,ti)=>!isDone(d,ti,parseTask(s))).length;
     wrap.appendChild(mk("summary",`Tag ${d+1}`+(d===cur_&&di<days.length?" (heute)":"")+(left?` · ${left} offen`:" · erledigt")));
-    days[d].forEach((s,ti)=>{
-      const t=parseTask(s),row=mk("div",null,"task"),cb=document.createElement("input");cb.type="checkbox";cb.checked=isDone(d,ti,t);cb.setAttribute("aria-label",t.label);
-      cb.disabled=t.k==="L"&&thLearned(t.spec);
-      cb.onchange=()=>{if(cb.checked)P.done[d+","+ti]=true;else delete P.done[d+","+ti];save();planView()};
-      row.append(cb,mk("span",t.label));
-      if(t.k!=="O"){const b=mk("button","Starten");b.onclick=()=>runTask(t);row.appendChild(b)}
-      wrap.appendChild(row)});
+    taskRows(P,days,d,wrap,planView);
     return wrap};
   if(di<days.length)g.appendChild(dayEl(cur_,true));
   const rest=mk("div",null,"pdays");days.forEach((_,d)=>{if(d!==cur_||di>=days.length)rest.appendChild(dayEl(d,false))});g.appendChild(rest);
   const r=mk("div",null,"btnrow"),rs=mk("button","Plan wechseln oder neu starten");let arm=false;
   rs.onclick=()=>{if(!arm){arm=true;rs.textContent="Wirklich? Fortschritt im Plan geht verloren";return}X.plan=null;save();planView()};r.appendChild(rs);g.appendChild(r);
+}
+/* Rank-Push */
+LESSONS.push(
+{id:"tilt",title:"Ranked-Mentalität und Tilt-Management",text:["Tilt entsteht, wenn Frust deine Entscheidungen übernimmt: Du spielst riskanter, redest negativ und machst mehr Fehler. Typische Zeichen sind Schuldzuweisungen, „ist mir egal“-Gedanken und hektisches Spiel.","Lege vor dem Spielen eine feste Regel fest (Stop-Loss): Nach zwei Niederlagen in Folge machst du 15 Minuten Pause oder beendest die Session. Die Regel entscheidest du vorher, nicht im Frust.","Bewerte dich nach dem Prozess statt nach dem Ergebnis: Hast du dein Sessionziel umgesetzt? Ein Sieg mit schlechtem Spiel lehrt weniger als eine Niederlage mit gutem Plan.","Du kontrollierst nur dein eigenes Spiel. Stumm schalten ist in Ordnung, wenn dich der Chat runterzieht."],
+q:[["Was ist ein Stop-Loss im Ranked?",["Eine feste Pausen- oder Abbruchregel nach Niederlagen","Ein Waffenkauf","Eine Fähigkeit","Ein Rangverlust"],0,"Du legst vorher fest, wann du aufhörst, damit Frust nicht entscheidet."],["Woran bewertest du eine Session am besten?",["Nur an den RR","Daran, ob du dein Sessionziel umgesetzt hast","An der Kill-Anzahl","An den Fehlern der Mitspieler"],1,"Der Prozess ist steuerbar, das Ergebnis nur zum Teil."],["Was ist ein frühes Tilt-Zeichen?",["Ruhiges Atmen","Schuldzuweisungen und riskanteres Spiel","Gutes Teamplay","Mehr Callouts"],1,"Wer Fehler beim Team sucht und riskanter spielt, tiltet bereits."]]},
+{id:"pool",title:"Agent- und Map-Pool für Ranked",text:["Konzentriere dich auf einen Hauptagenten und ein bis zwei Alternativen pro Rolle, statt ständig zu wechseln. Tiefes Wissen über Timings, Lineups und Utility bringt mehr als breites Halbwissen.","Lerne zuerst die Maps, auf denen du am häufigsten verlierst. Dein Rank-Log zeigt dir, welche das sind, der Map-Test zeigt, wo dir die Callouts fehlen.","Lies nach Patches die Notizen zu deinen Fähigkeiten und prüfe, ob dein Agent stärker oder schwächer wurde.","Passe deinen Pick an das Team an: Fehlt Smoke oder Information, kann ein Flex-Pick mehr Runden bringen als dein Lieblings-Duelist."],
+q:[["Wie gehst du mit deinem Agentenpool um?",["Jedes Spiel einen anderen Agenten","Ein Hauptagent plus ein bis zwei Alternativen","Immer den mit der höchsten Pickrate","Immer den Gegnerpick kopieren"],1,"Tiefe schlägt Breite."],["Wann lohnt ein Flex-Pick?",["Wenn deinem Team eine wichtige Rolle fehlt","Nie","Nur in der Verlängerung","Aus Langeweile"],0,"Ein ausgewogenes Team gewinnt mehr Runden als fünf Lieblingspicks."],["Wo setzt du beim Map-Lernen zuerst an?",["Bei Maps, auf denen du am häufigsten verlierst","Bei deiner Lieblingsmap","Nur bei neuen Maps","Gar nicht"],0,"Dort ist der größte Gewinn zu holen."]]},
+{id:"vod",title:"VOD-Review: aus eigenen Matches lernen",text:["Nimm Matches auf oder nutze die Wiederholungsfunktion. Schaue nicht das ganze Match, sondern gezielt deine Tode, kritische Runden und Rundenanfänge.","Frage bei jedem Tod: War es Aim, Positionierung, Timing, Utility oder fehlende Information? Schreibe die Kategorie auf. Nach drei Matches siehst du Muster.","Ändere nur eine Sache auf einmal und halte einen konkreten Vorsatz fest, zum Beispiel: „Nach jedem Kill die Position wechseln“. Im Rank-Log kannst du ihn eintragen.","Ein kurzer Review von 20 Minuten pro Session bringt mehr als stundenlanges Zuschauen."],
+q:[["Wie gehst du bei einem VOD-Review vor?",["Das ganze Match ansehen","Gezielt eigene Tode und Schlüsselrunden ansehen","Nur die Kills ansehen","Nur den Kill-Feed"],1,"Gezielt lernst du schneller."],["Was notierst du bei jedem Tod?",["Den Namen des Gegners","Die Ursache: Aim, Position, Timing, Utility oder Info","Nichts","Die Waffe"],1,"Kategorien machen Muster sichtbar."],["Wie viele Dinge änderst du pro Review?",["Möglichst viele","Eine konkrete Sache","Keine","Alles"],1,"Ein Fokus lässt sich im nächsten Match prüfen."]]},
+{id:"decide",title:"Entscheidungen im Round: Info, Tempo, Risiko",text:["Zeit ist eine Ressource. Mit viel Restzeit kannst du Informationen sammeln, mit wenig Zeit musst du handeln. Angreifer brauchen genug Zeit für den Plant (4 Sekunden) und den Spike-Timer (45 Sekunden).","Zähle immer mit: Wie viele Gegner leben, welche Utility haben sie wahrscheinlich noch, wie viel Zeit bleibt? Ein Überzahlvorteil wie 5 gegen 4 ist dazu da, genutzt zu werden: Spielt zusammen, statt ihn einzeln zu riskieren.","Im Clutch nutzt du Zeit und Geräusche, sortierst die Gegner und nimmst Duelle einzeln. Wechsle Winkel und nutze den Spike als Köder.","Spiele sicherer, wenn du führst, und mutiger, wenn du aufholen musst. Aber stimme Änderungen im Team ab."],
+q:[["Warum ist Zeit eine Ressource?",["Sie bestimmt, wie viel Info du sammeln kannst, bevor du handeln musst","Sie ist egal","Sie läuft nur für Verteidiger","Sie bringt Credits"],0,"Weniger Zeit heißt weniger Optionen."],["Du führst 5 gegen 4. Was machst du?",["Allein pushen","Zusammen spielen und den Vorteil sichern","Den Spike droppen","Verstecken"],1,"Der Vorteil wirkt nur im Team."],["Wie nimmst du Duelle im Clutch?",["Alle gleichzeitig","Einzeln, mit Geräuschen und Winkelwechsel","Nie","Nur im Sprung"],1,"Einzelne Duelle sind gewinnbarer als mehrere auf einmal."]]},
+{id:"warm",title:"Aufwärmen, Sessions und Routine",text:["Wärme dich 10 bis 15 Minuten auf, bevor du Ranked spielst: Deathmatch oder Schießstand mit einem klaren Ziel, nicht nur Kills sammeln.","Plane Sessions mit festem Umfang, zum Beispiel zwei bis drei Matches, danach Pause. Müdigkeit senkt Reaktionszeit und Entscheidungsqualität.","Sorge für eine gute Basis: Schlaf, Wasser, Bewegung. Ändere Empfindlichkeit, Fadenkreuz und Tastenbelegung nicht ständig.","Setze dir vor jeder Session ein Ziel, etwa „Counter-Strafe vor jedem Schuss“, und prüfe es danach im Rank-Log."],
+q:[["Wie lange wärmst du dich ungefähr auf?",["Gar nicht","10 bis 15 Minuten","2 Stunden","30 Sekunden"],1,"Kurz, aber mit klarem Ziel."],["Warum plant man Sessions mit Pausen?",["Müdigkeit senkt Leistung und Entscheidungen","Aus Langeweile","Wegen der RR","Weil es Pflicht ist"],0,"Erholung hält deine Qualität hoch."],["Was setzt du dir vor einer Session?",["Kein Ziel","Ein klares Ziel für diese Session","Mindestens 20 Kills","Einen Rang"],1,"Ein Ziel macht die Session auswertbar."]]}
+);
+const RANKS=[["r0","Eisen bis Bronze"],["r1","Silber bis Gold"],["r2","Platin bis Diamant"],["r3","Ascendant bis Radiant"]];
+const ROLES=[["flex","Flex, alle Rollen"],["duelist","Duelist"],["initiator","Initiator"],["controller","Controller"],["sentinel","Sentinel"]];
+const CAUSES=[["aim","Aim und Crosshair","aim"],["move","Bewegung und Peeks","move"],["pos","Positionierung","pos"],["util","Utility","util"],["eco","Economy","eco"],["team","Teamplay und Trades","team"],["decide","Entscheidungen","decide"],["comms","Kommunikation","mind"],["tilt","Mentalität und Tilt","tilt"]];
+const LORD={r0:["basics","eco","aim","move","weapons","pos","tilt","util","team","roles","warm","decide","vod","attack","defense","pool","mind"],r1:["basics","aim","team","util","pos","eco","decide","tilt","move","attack","defense","roles","vod","pool","warm","weapons","mind"],r2:["team","util","decide","attack","defense","pos","vod","tilt","pool","eco","roles","mind","aim","move","warm","basics","weapons"],r3:["decide","vod","team","attack","defense","util","pool","tilt","pos","mind","warm","roles","eco","aim","move","weapons","basics"]};
+const WARMF={r0:"Kopfhöhe halten, keine Dauerfeuer-Sprays",r1:"Counter-Strafing vor jedem Schuss",r2:"saubere Peek-Techniken (Jiggle und Shoulder)",r3:"neue Off-Angles und Timings testen"};
+const ROLEF={flex:"Spiele die Rolle, die deinem Team fehlt, und achte auf die Teamzusammenstellung",duelist:"Stimme jeden Entry mit einer Flash deines Teams ab",initiator:"Setze deine Info-Utility vor jedem Entry ein und sage an, was sie zeigt",controller:"Übe pro Map drei Standard-Smokes und ihre Timings",sentinel:"Setze Fallen so, dass sie Infos liefern und nicht nur Kills"};
+const PRAC={r0:["M:name|Benennen: 15 Fragen","M:cards|Karteikarten: eine Map durchgehen","M:find|Finde den Spot: 15 Fragen"],r1:["M:name|Benennen: 15 Fragen","M:find|Finde den Spot: 15 Fragen","M:path|Wege: 10 Fragen","M:multi|Mehrfach: 10 Fragen"],r2:["M:path|Wege: 10 Fragen","M:route|Rotation: 5 Aufgaben","M:hear|Hören: 10 Fragen","M:multi|Mehrfach: 10 Fragen","M:speed|Speedrun: ein Versuch"],r3:["M:route|Rotation: 5 Aufgaben","M:hear|Hören: 10 Fragen","M:life|Leben-Modus: ein Versuch","M:speed|Speedrun: ein Versuch","M:test|Map-Test: schwächste Map"]};
+function weakestMap(){
+  const by={};X.log.forEach(m=>{if(!MAPS[m.map]||!MAPS[m.map].pool)return;const b=by[m.map]||(by[m.map]={n:0,w:0});b.n++;if(m.res==="W")b.w++});
+  const c=Object.keys(by).filter(k=>by[k].n>=2).sort((a,b)=>by[a].w/by[a].n-by[b].w/by[b].n);
+  if(c.length)return c[0];
+  const pm=IDS.filter(i=>MAPS[i].pool);let best=pm[0],ba=2;
+  pm.forEach(i=>{let ok=0,bad=0;MAPS[i].p.forEach(p=>{const q=st(p.k);ok+=q.ok;bad+=q.bad});const a=ok+bad?ok/(ok+bad):.5;if(a<ba){ba=a;best=i}});return best;
+}
+const CALLR={
+  r0:[["cards","Karteikarten"],["name","Benennen: 15 Fragen"],["find","Finde den Spot: 15 Fragen"],["name","Benennen: 15 Fragen"],["test","Map-Test"],["find","Finde den Spot: 15 Fragen"]],
+  r1:[["cards","Karteikarten"],["name","Benennen: 15 Fragen"],["find","Finde den Spot: 15 Fragen"],["path","Wege: 10 Fragen"],["test","Map-Test"],["multi","Mehrfach: 10 Fragen"]],
+  r2:[["cards","Karteikarten"],["path","Wege: 10 Fragen"],["route","Rotation: 5 Aufgaben"],["hear","Hören: 10 Fragen"],["test","Map-Test"],["multi","Mehrfach: 10 Fragen"]],
+  r3:[["cards","Karteikarten (nur Lücken)"],["route","Rotation: 5 Aufgaben"],["hear","Hören: 10 Fragen"],["life","Leben-Modus"],["test","Map-Test"],["speed","Speedrun"]]};
+function pushDays(o){
+  const r=(o&&o.r)||"r1",role=(o&&o.role)||"flex",L=LORD[r],C=CALLR[r],pm=IDS.filter(i=>MAPS[i].pool),d=[];let li=0;
+  const call=(i,dow)=>{const wk=Math.floor(i/7),m=pm[(wk*3+Math.floor(dow/2))%pm.length],c=C[dow%C.length];return `M:${c[0]}@${m}|Callouts, ${c[1]}: ${MAPS[m].n}`};
+  const lesson=()=>li<L.length?`L:${L[li++]}`:"M:redo|Fehler wiederholen";
+  const bench=n=>`A:bench|Voltaic-Valorant-Benchmark (${n}): spielen und den Energy-Score im Aim-Log eintragen`;
+  const aim=`A:log|Aim-Training nach Voltaic (${ARO[r]}) und im Aim-Log eintragen`;
+  const matches="R:matches|Spiele 2 bis 3 Ranked-Matches und trage sie im Rank-Log ein (nach zwei Niederlagen in Folge Pause)";
+  const warm=`O:Warm-up, 10 Minuten: ${WARMF[r]}`;
+  for(let i=0;i<30;i++){
+    const dow=i%7,t=[];
+    if(dow===6){t.push("R:review|Rank-Log auswerten und den Fokus der nächsten Woche festlegen");if(i===13)t.push(bench("Zwischenmessung"));if(i===27)t.push(bench("Abschluss"));t.push("M:daily|Tagesaufgabe spielen","Q:mix|Gemischtes Theorie-Quiz","O:VOD-Review: schau dir drei deiner Tode an und notiere die Ursachen");d.push(t);continue}
+    if(dow===0){t.push(lesson(),aim,call(i,0));if(i===0)t.push(bench("Startwert"))}
+    else if(dow===1)t.push(matches,call(i,1),warm);
+    else if(dow===2)t.push(lesson(),aim,call(i,2),`O:Rollen-Aufgabe: ${ROLEF[role]}`);
+    else if(dow===3)t.push(matches,`M:name@weak|Schwächste Map aus deinem Rank-Log: Benennen, 15 Fragen`,warm);
+    else if(dow===4)t.push(lesson(),aim,call(i,4));
+    else t.push(matches,call(i,5),"O:Schau dir ein eigenes Match an: drei Tode, drei Ursachen");
+    d.push(t);
+  }
+  return d;
+}
+const selEl=(list,val,fn,label)=>{const l=document.createElement("label");l.appendChild(document.createTextNode(label));const s=document.createElement("select");s.setAttribute("aria-label",label);list.forEach(([v,t])=>s.appendChild(Object.assign(document.createElement("option"),{value:v,textContent:t})));s.value=val;s.onchange=()=>fn(s.value);l.appendChild(s);return l};
+function todayBlock(g){
+  const P=X.plan;
+  if(!P||!PLANS.find(p=>p[0]===P.id)){g.appendChild(mk("h3","Heute"));g.appendChild(mk("p","Starte den Rank-Push-Plan: 30 Tage mit Voltaic-Aim-Training, Callout-Übungen, Theorie und Ranked-Matches. Er passt sich an deinen Rang und deine Rolle an.","lp"));const b=mk("button","Rank-Push-Plan einrichten");b.onclick=()=>{mode="plan";restart()};g.appendChild(b);return}
+  const days=planDays(P.id,P.opt),di=Math.max(0,Math.round((new Date(today()+"T00:00:00")-new Date(P.start+"T00:00:00"))/864e5)),cd=Math.min(di,days.length-1);
+  g.appendChild(mk("h3",di>=days.length?"Plan abgeschlossen":`Heute: Tag ${cd+1} von ${days.length}`));
+  const w=mk("div",null,"pday");taskRows(P,days,cd,w,rankView);g.appendChild(w);
+  const pb=mk("button","Ganzen Plan ansehen");pb.onclick=()=>{mode="plan";restart()};g.appendChild(pb);
+}
+function benchBlock(g){
+  const b=X.aim.filter(a=>a.routine==="bench"&&typeof a.energy==="number").sort((x,y)=>y.t-x.t);
+  g.appendChild(mk("h3","Voltaic-Valorant-Benchmark"));
+  if(!b.length)g.appendChild(mk("p","Noch kein Benchmark eingetragen. Spiele den Valorant-Benchmark von Voltaic (Aimlabs oder KovaaK's) und trage den Energy-Score als Startwert ein.","lp"));
+  else{
+    const last=b[0],lv=[...VT_ENERGY].reverse().find(([n])=>last.energy>=n),nx=VT_ENERGY.find(([n])=>n>last.energy),days=Math.floor((Date.now()-last.t)/864e5);
+    let txt=`Letzter Score: ${last.energy} (${lv?lv[1]:"unter Iron"}) vor ${days} Tagen.`;
+    if(nx)txt+=` Nächstes Ziel: ${nx[1]} bei ${nx[0]}.`;
+    if(b.length>1){const dd=last.energy-b[b.length-1].energy;txt+=` Seit dem ersten Benchmark: ${dd>0?"+":""}${dd}.`}
+    txt+=days>=14?" Ein neuer Benchmark ist fällig (der Plan misst alle zwei Wochen).":` Nächster Benchmark in etwa ${14-days} Tagen.`;
+    g.appendChild(mk("p",txt,"lp"));
+  }
+  const f=mk("div",null,"rform"),en=mk("input",null,"ti");en.type="number";en.placeholder="Energy-Score";en.setAttribute("aria-label","Energy-Score");
+  const tr_=selEl(AIMT.slice(0,2),"aimlabs",()=>{},"Trainer");f.append(tr_,en);g.appendChild(f);
+  const rb=mk("div",null,"btnrow"),sb=mk("button","Benchmark eintragen");sb.onclick=()=>{if(en.value==="")return;X.aim.push({t:Date.now(),d:today(),trainer:tr_.querySelector("select").value,routine:"bench",min:null,energy:+en.value,note:""});save();rankView()};
+  const lk=mk("a","Benchmarks-Guide bei Voltaic","lnkbtn");lk.href="https://voltaic.gg/resources/valorant-benchmarks-guide";lk.target="_blank";lk.rel="noopener noreferrer";
+  const ab=mk("button","Aim-Bereich öffnen");ab.onclick=()=>{mode="aim";restart()};rb.append(sb,ab,lk);g.appendChild(rb);
+}
+function rankView(){
+  const g=$("guide");g.innerHTML="";$("opts").innerHTML="";$("prompt").textContent="Rank-Push: dein Weg nach oben.";
+  const R=X.rank,log=X.log.slice().sort((a,b)=>b.t-a.t);
+  const add=(tag,t,c)=>g.appendChild(mk(tag,t,c));
+  const fr=mk("div",null,"rform");
+  fr.append(selEl(RANKS,R.r,v=>{R.r=v;save();rankView()},"Aktueller Rang"),selEl(ROLES,R.role,v=>{R.role=v;save();rankView()},"Deine Rolle"));g.appendChild(fr);
+  todayBlock(g);benchBlock(g);
+  /* Fokus */
+  add("h3","Fokus der Woche");
+  const since=Date.now()-14*864e5,rec=log.filter(m=>m.t>=since&&m.cause&&m.cause!=="none");
+  if(rec.length){
+    const c={};rec.forEach(m=>c[m.cause]=(c[m.cause]||0)+1);const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0],cs=CAUSES.find(x=>x[0]===top);
+    add("p",`Meistgenannter Fehler in den letzten 14 Tagen: ${cs[1]} (${c[top]} von ${rec.length} Matches). Arbeite zuerst daran.`,"lp");
+    const rb=mk("div",null,"btnrow"),a=mk("button","Lektion lesen");a.onclick=()=>{mode="theory";restart();lessonView(cs[2])};
+    const b=mk("button","Quiz zur Lektion");b.onclick=()=>{mode="theory";restart();theoryQuiz(cs[2])};rb.append(a,b);g.appendChild(rb);
+  }else add("p","Trage deine Ranked-Matches unten ein und wähle die Hauptursache. Dann zeige ich dir, woran du am häufigsten Runden verlierst.","lp");
+  const last=log.find(m=>m.plan);if(last)add("p","Dein Vorsatz fürs nächste Match: "+last.plan,"lp");
+  /* Plan */
+  if(X.plan&&X.plan.id==="push30"){const pb=mk("button","Heutige Plan-Aufgaben öffnen");pb.onclick=()=>{mode="plan";restart()};g.appendChild(pb)}
+  else{const pb=mk("button","Rank-Push-Plan starten");pb.onclick=()=>{mode="plan";restart()};g.appendChild(pb)}
+  /* Statistik */
+  add("h3","Deine Bilanz");
+  if(!log.length)add("p","Noch keine Matches eingetragen.");
+  else{
+    const w=log.filter(m=>m.res==="W").length,n=log.length,rr=log.reduce((s,m)=>s+(m.rr||0),0);
+    add("p",`${n} Matches · ${Math.round(w/n*100)}% Siege · RR gesamt: ${rr>0?"+":""}${rr}`);
+    const wl=mk("div",null,"wl");log.slice(0,12).forEach(m=>{const i=mk("i",m.res==="W"?"S":m.res==="L"?"N":"U");i.style.background=m.res==="W"?"var(--ok)":m.res==="L"?"var(--bad)":"var(--mute)";wl.appendChild(i)});g.appendChild(wl);
+    const grp=(key,label,fnName)=>{const by={};log.forEach(m=>{const k=fnName(m);if(!k)return;const b=by[k]||(by[k]={n:0,w:0});b.n++;if(m.res==="W")b.w++});
+      const rows=Object.keys(by).filter(k=>by[k].n>=2).sort((a,b)=>by[b].w/by[b].n-by[a].w/by[a].n);
+      if(!rows.length)return;add("h4",label);rows.forEach(k=>{const r=mk("div",null,"mrow"),bar=mk("div",null,"mbar"),f=document.createElement("i");f.style.width=Math.round(by[k].w/by[k].n*100)+"%";bar.appendChild(f);
+        r.append(mk("span",key==="map"?(MAPS[k]?MAPS[k].n:k):k),bar,mk("span",`${by[k].w}/${by[k].n} Siege`));g.appendChild(r)})};
+    grp("map","Siegquote pro Map (ab 2 Matches)",m=>m.map);grp("agent","Siegquote pro Agent (ab 2 Matches)",m=>m.agent);
+    const rs=log.slice().reverse().filter(m=>typeof m.rr==="number");
+    if(rs.length>=2){add("h4","RR-Verlauf");let c=0;const pts=rs.map(m=>c+=m.rr),mn=Math.min(0,...pts),mx=Math.max(0,...pts),sv=el("svg",{viewBox:"0 0 700 150",role:"img","aria-label":"RR-Verlauf"});sv.style.cssText="width:100%;height:auto;max-height:none";
+      const X_=i=>20+i*(660/(pts.length-1)),Y_=v=>130-(v-mn)/((mx-mn)||1)*110;
+      sv.appendChild(el("line",{x1:20,x2:680,y1:Y_(0),y2:Y_(0),stroke:"var(--mute)","stroke-dasharray":"4 4"}));
+      sv.appendChild(el("polyline",{points:pts.map((v,i)=>X_(i)+","+Y_(v)).join(" "),fill:"none",stroke:"var(--acc)","stroke-width":3,"stroke-linejoin":"round"}));
+      pts.forEach((v,i)=>sv.appendChild(el("circle",{cx:X_(i),cy:Y_(v),r:4,fill:"var(--acc)"})));g.appendChild(sv)}
+  }
+  /* Formular */
+  add("h3","Match eintragen");
+  const f=mk("div",null,"rform"),ms=selEl(IDS.map(i=>[i,MAPS[i].n]),IDS[0],()=>{},"Map");
+  const ag=mk("input",null,"ti");ag.placeholder="Agent";ag.setAttribute("aria-label","Agent");ag.autocomplete="off";
+  const rs_=selEl([["W","Sieg"],["L","Niederlage"],["D","Unentschieden"]],"W",()=>{},"Ergebnis");
+  const sc=mk("input",null,"ti");sc.placeholder="Ergebnis, z. B. 13-9";sc.setAttribute("aria-label","Rundenstand");
+  const rr=mk("input",null,"ti");rr.type="number";rr.placeholder="RR-Änderung, z. B. +18";rr.setAttribute("aria-label","RR-Änderung");
+  const ca=selEl([["none","Keine, das Match war gut"],...CAUSES.map(c=>[c[0],c[1]])],"none",()=>{},"Hauptursache für verlorene Runden");
+  const pl=mk("input",null,"ti");pl.placeholder="Vorsatz fürs nächste Match";pl.setAttribute("aria-label","Vorsatz");pl.autocomplete="off";
+  f.append(ms,ag,rs_,sc,rr,ca,pl);g.appendChild(f);
+  const sb=mk("button","Match speichern");sb.onclick=()=>{
+    X.log.push({t:Date.now(),d:today(),map:ms.querySelector("select").value,agent:ag.value.trim(),res:rs_.querySelector("select").value,score:sc.value.trim(),rr:rr.value===""?null:+rr.value,cause:ca.querySelector("select").value,plan:pl.value.trim()});
+    save();rankView()};g.appendChild(sb);
+  /* Liste */
+  if(log.length){add("h3","Letzte Matches");const u=mk("ul");log.slice(0,8).forEach(m=>{const li=mk("li",`${m.d} · ${MAPS[m.map]?MAPS[m.map].n:m.map}${m.agent?" · "+m.agent:""} · ${m.res==="W"?"Sieg":m.res==="L"?"Niederlage":"Unentschieden"}${m.score?" ("+m.score+")":""}${typeof m.rr==="number"?" · "+(m.rr>0?"+":"")+m.rr+" RR":""} `),rm=mk("button","Löschen");rm.onclick=()=>{X.log=X.log.filter(x=>x!==m&&x.t!==m.t);save();rankView()};li.appendChild(rm);u.appendChild(li)});g.appendChild(u)}
+}
+/* Voltaic Aim-Training */
+LESSONS.push({id:"aimtrain",title:"Aim-Training mit dem Voltaic-Ansatz",text:["Voltaic ist eine Aim-Training-Community mit kostenlosen Benchmarks, Routinen und Ranglisten für Aimlabs und KovaaK's. Ein Benchmark misst deine Mausführung mit festen Aufgaben, damit du Fortschritt in Zahlen siehst.","Der Ansatz: Trainiere regelmäßig und setze dir kleine, erreichbare Ziele. Nutze Benchmarks als Messpunkte und nicht jeden Tag, sondern in Abständen. Wähle die Routine passend zu deinem Niveau und steigere dich schrittweise, statt Ränge zu überspringen.","Aim-Training ersetzt kein Spielverständnis: Es trainiert Mausführung. Positionierung, Entscheidungen und Teamplay lernst du im Spiel und mit den anderen Lektionen.","Schwere Routinen sind anstrengend. Plane sie nicht direkt vor einem Ranked-Match, wenn du wenig Ausdauer hast, sondern nutze davor ein kurzes Aufwärmen."],
+q:[["Wofür sind Benchmarks im Aim-Training da?",["Um Fortschritt mit festen Aufgaben messbar zu machen","Um Credits zu verdienen","Um Gegner zu markieren","Um Callouts zu lernen"],0,"Benchmarks sind Messpunkte für deine Mausführung."],["Wie steigerst du dich am besten?",["Mit der schwersten Routine sofort","Schrittweise, passend zum eigenen Niveau","Nur mit Deathmatch","Gar nicht trainieren"],1,"Wer Stufen überspringt, trainiert sich schlechte Gewohnheiten an."],["Was trainiert Aim-Training vor allem?",["Mausführung","Positionierung","Kommunikation","Economy"],0,"Spielverständnis lernst du an anderer Stelle."]]});
+const ARO={r0:"Fundamental-Routine oder Valorant-Routine Easy",r1:"Valorant-Routine Easy",r2:"Valorant-Routine Advanced",r3:"Valorant-Routine Advanced und Daily Improvement Method"};
+const VLINKS=[["Benchmarks-Guide für Valorant","https://voltaic.gg/resources/valorant-benchmarks-guide"],["Benchmark-Regeln","https://voltaic.gg/resources/benchmark-rules"],["Valorant-Routine für KovaaK's","https://voltaic.gg/resources/valorant-routine-kovaaks"],["Fortgeschrittene Routine von bardOZ","https://voltaic.gg/resources/valorant-bardoz-advanced-kovaaks"],["Daily Improvement Method (Beispiel für Einsteiger)","https://voltaic.gg/resources/vdim-s5-clicking-i-kovaaks"],["Aim-FAQ","https://voltaic.gg/resources/aim-faq"],["voltaic.gg","https://voltaic.gg"]];
+const AIMT=[["aimlabs","Aimlabs"],["kovaaks","KovaaK's"],["range","Schießstand (Valorant)"],["dm","Deathmatch"]];
+const AIMR=[["fund","Fundamental-Routine"],["easy","Valorant-Routine Easy"],["adv","Valorant-Routine Advanced"],["vdim","Daily Improvement Method"],["quick","Quickranking"],["bench","Benchmark"],["own","Eigene Routine"]];
+const VT_ENERGY=[[100,"Iron"],[200,"Bronze"],[300,"Silver"],[400,"Gold"],[500,"Platinum"],[600,"Diamond"],[700,"Ascendant"],[800,"Immortal"]];
+const lbl=(l,v)=>(l.find(x=>x[0]===v)||[0,v])[1];
+function aimView(){
+  const g=$("guide");g.innerHTML="";$("opts").innerHTML="";$("prompt").textContent="Aim-Training mit Voltaic";
+  const R=X.rank,aim=X.aim.slice().sort((a,b)=>b.t-a.t),add=(tag,t,c)=>g.appendChild(mk(tag,t,c));
+  add("p","Voltaic ist eine Aim-Training-Community (voltaic.gg). Sie bietet Benchmarks, Routinen und Ranglisten, kostenlos und für Aimlabs und KovaaK's. Hier findest du eine Empfehlung für deinen Rang, Links zu den Originalseiten und ein Aim-Log für deine Sessions.","lp");
+  const fr=mk("div",null,"rform");fr.appendChild(selEl(RANKS,R.r,v=>{R.r=v;save();aimView()},"Dein Rang"));g.appendChild(fr);
+  add("h3","Empfehlung für deinen Rang");
+  const rec={r0:["Starte mit den Novice-Benchmarks (Voltaic empfiehlt sie allen Anfängern) und mit der Fundamental-Routine für allgemeines Aim-Training.","Die Valorant-Routine Easy ist laut Voltaic für Bronze bis Gold gedacht und dauert 60 bis 100 Minuten."],r1:["Spiele die Novice-Benchmarks und die Valorant-Routine Easy (60 bis 100 Minuten, gedacht für Bronze bis Gold).","Wiederhole den Benchmark in Abständen, um Fortschritt zu sehen."],r2:["Wechsle zu den Intermediate-Benchmarks und zur fortgeschrittenen Valorant-Routine.","Ergänze die Daily Improvement Method, wenn du täglich strukturiert trainieren willst."],r3:["Nutze die fortgeschrittenen Routinen (zum Beispiel von bardOZ) auf deiner Valorant-Empfindlichkeit und auf der doppelten.","Plane Aim-Training, danach Deathmatch, danach Ranked, und halte die Sessions kurz."]}[R.r];
+  const ul=mk("ul");rec.forEach(t=>ul.appendChild(mk("li",t)));g.appendChild(ul);
+  add("p","Hinweis: Voltaic nennt seine Benchmark-Stufen ähnlich wie die Valorant-Ränge (Iron bis Immortal), es ist aber ein eigenes System. Es zeigt deine Mausführung, nicht dein Spielverständnis.","tfb");
+  add("h3","Originalseiten bei Voltaic");
+  const lk=mk("div",null,"btnrow");VLINKS.forEach(([t,u])=>{const a=mk("a",t,"lnkbtn");a.href=u;a.target="_blank";a.rel="noopener noreferrer";lk.appendChild(a)});g.appendChild(lk);
+  add("h3","Welchen Trainer nehmen?");
+  add("p","Aimlabs ist kostenlos, und die Voltaic-Benchmarks sind dort eingebaut. KovaaK's ist kostenpflichtig und sehr anpassbar. Voltaic unterstützt beide, die Qualität des Trainings zählt mehr als die Software.");
+  add("h3","Energy-Ziele der Valorant-Benchmarks");
+  add("p",VT_ENERGY.map(([n,l])=>`${l} ${n}`).join(" · ")+". Laut Voltaic-Guide, die Werte können sich mit neuen Seasons ändern.");
+  const plan=X.plan&&X.plan.id==="push30";
+  if(plan){const pb=mk("button","Heutige Plan-Aufgaben öffnen");pb.onclick=()=>{mode="plan";restart()};g.appendChild(pb)}
+  /* Statistik */
+  add("h3","Dein Aim-Log");
+  if(!aim.length)add("p","Noch keine Sessions eingetragen.");
+  else{
+    const wk=aim.filter(a=>a.t>Date.now()-7*864e5),mins=wk.reduce((s,a)=>s+(a.min||0),0),en=aim.filter(a=>typeof a.energy==="number");
+    add("p",`Letzte 7 Tage: ${wk.length} Sessions, ${mins} Minuten · Gesamt: ${aim.length} Sessions`+(en.length?` · Bester Energy-Score: ${Math.max(...en.map(a=>a.energy))}`:""));
+    const pts=en.slice().reverse();
+    if(pts.length>=2){add("h4","Energy-Verlauf");const mn=Math.min(...pts.map(a=>a.energy),0),mx=Math.max(...pts.map(a=>a.energy),100),sv=el("svg",{viewBox:"0 0 700 170",role:"img","aria-label":"Energy-Verlauf"});sv.style.cssText="width:100%;height:auto;max-height:none";
+      const X_=i=>50+i*(620/(pts.length-1)),Y_=v=>150-(v-mn)/((mx-mn)||1)*130;
+      VT_ENERGY.filter(([n])=>n>=mn&&n<=mx).forEach(([n,l])=>{sv.appendChild(el("line",{x1:50,x2:690,y1:Y_(n),y2:Y_(n),stroke:"var(--line)"}));const t=el("text",{x:46,y:Y_(n)+4,"text-anchor":"end",class:"sl"});t.textContent=l;sv.appendChild(t)});
+      sv.appendChild(el("polyline",{points:pts.map((a,i)=>X_(i)+","+Y_(a.energy)).join(" "),fill:"none",stroke:"var(--acc)","stroke-width":3,"stroke-linejoin":"round"}));
+      pts.forEach((a,i)=>sv.appendChild(el("circle",{cx:X_(i),cy:Y_(a.energy),r:4,fill:"var(--acc)"})));g.appendChild(sv)}
+  }
+  add("h3","Session eintragen");
+  const f=mk("div",null,"rform"),tr_=selEl(AIMT,"aimlabs",()=>{},"Trainer"),ro=selEl(AIMR,"easy",()=>{},"Routine");
+  const mi=mk("input",null,"ti");mi.type="number";mi.min="1";mi.placeholder="Dauer in Minuten";mi.setAttribute("aria-label","Dauer in Minuten");
+  const en=mk("input",null,"ti");en.type="number";en.placeholder="Energy-Score (nur Benchmark)";en.setAttribute("aria-label","Energy-Score");
+  const no=mk("input",null,"ti");no.placeholder="Notiz";no.setAttribute("aria-label","Notiz");no.autocomplete="off";
+  f.append(tr_,ro,mi,en,no);g.appendChild(f);
+  const sb=mk("button","Session speichern");sb.onclick=()=>{X.aim.push({t:Date.now(),d:today(),trainer:tr_.querySelector("select").value,routine:ro.querySelector("select").value,min:mi.value===""?null:+mi.value,energy:en.value===""?null:+en.value,note:no.value.trim()});save();aimView()};g.appendChild(sb);
+  if(aim.length){add("h3","Letzte Sessions");const u=mk("ul");aim.slice(0,8).forEach(a=>{const li=mk("li",`${a.d} · ${lbl(AIMT,a.trainer)} · ${lbl(AIMR,a.routine)}${a.min?" · "+a.min+" Min":""}${typeof a.energy==="number"?" · Energy "+a.energy:""}${a.note?" · "+a.note:""} `),rm=mk("button","Löschen");rm.onclick=()=>{X.aim=X.aim.filter(x=>x.t!==a.t);save();aimView()};li.appendChild(rm);u.appendChild(li)});g.appendChild(u)}
 }
 /* Sprache */
 const EN_D={
@@ -1111,6 +1316,9 @@ const EN_D={
 "Einstufungstest: 15 Fragen, danach bekommst du eine Empfehlung.":"Placement test: 15 questions, then you get a recommendation.","Test starten":"Start test","Gefragt werden die Maps, die du links gewählt hast.":"The maps you selected on the left are used.","Empfehlung übernehmen":"Apply recommendation",
 "Callout falsch platziert? Melden":"Callout misplaced? Report it","Gemeldet. Danke!":"Reported. Thanks!","Meldungen exportieren":"Export reports","Tägliche Erinnerung":"Daily reminder","Erinnerung herunterladen (.ics)":"Download reminder (.ics)",
 "Theorie":"Theory","Lernplan":"Study plan","Theorie: Wissen für bessere Entscheidungen im Match.":"Theory: knowledge for better decisions in a match.","Gemischtes Quiz (10 Fragen)":"Mixed quiz (10 questions)","Gemischtes Theorie-Quiz":"Mixed theory quiz","Zur Übersicht":"Back to overview","Nächste Lektion":"Next lesson","Zur Lektion":"To the lesson","Plan starten":"Start plan","Starten":"Start","Plan wechseln oder neu starten":"Change or restart plan","Wirklich? Fortschritt im Plan geht verloren":"Really? Plan progress will be lost","Neu":"New","Gelesen":"Read","Start in 7 Tagen":"Start in 7 days","Map-Meister in 14 Tagen":"Map master in 14 days","Rank-Push in 30 Tagen":"Rank push in 30 days","Lernplan":"Study plan",
+"Rank-Push":"Rank push","Rank-Push: dein Weg nach oben.":"Rank push: your way up.","Aktueller Rang":"Current rank","Deine Rolle":"Your role","Fokus der Woche":"Focus of the week","Deine Bilanz":"Your record","Match eintragen":"Log a match","Match speichern":"Save match","Letzte Matches":"Recent matches","Lektion lesen":"Read lesson","Quiz zur Lektion":"Lesson quiz","Heutige Plan-Aufgaben öffnen":"Open today's plan tasks","Rank-Push-Plan starten":"Start rank push plan","Noch keine Matches eingetragen.":"No matches logged yet.","RR-Verlauf":"RR progress","Sieg":"Win","Niederlage":"Loss","Unentschieden":"Draw","Vorsatz fürs nächste Match":"Plan for the next match","Hauptursache für verlorene Runden":"Main cause of lost rounds","Keine, das Match war gut":"None, the match went well",
+"Aim (Voltaic)":"Aim (Voltaic)","Aim-Training mit Voltaic":"Aim training with Voltaic","Dein Rang":"Your rank","Empfehlung für deinen Rang":"Recommendation for your rank","Originalseiten bei Voltaic":"Original pages at Voltaic","Welchen Trainer nehmen?":"Which trainer to use?","Energy-Ziele der Valorant-Benchmarks":"Energy targets of the Valorant benchmarks","Dein Aim-Log":"Your aim log","Session eintragen":"Log a session","Session speichern":"Save session","Letzte Sessions":"Recent sessions","Noch keine Sessions eingetragen.":"No sessions logged yet.","Energy-Verlauf":"Energy progress","Trainer":"Trainer","Routine":"Routine","Dauer in Minuten":"Duration in minutes","Notiz":"Note",
+"Heute und Rank-Log":"Today and rank log","Plan":"Plan","Heute":"Today","Plan abgeschlossen":"Plan completed","Ganzen Plan ansehen":"View full plan","Rank-Push-Plan einrichten":"Set up rank push plan","Voltaic-Valorant-Benchmark":"Voltaic Valorant benchmark","Benchmark eintragen":"Log benchmark","Aim-Bereich öffnen":"Open aim section","Energy-Score":"Energy score","Benchmarks-Guide bei Voltaic":"Benchmark guide at Voltaic",
 "Hoher Kontrast":"High contrast","Größere Schrift":"Larger text","Farbenblind-freundliche Farben":"Color-blind friendly colors","Einführung zeigen":"Show introduction",
 "Überspringen":"Skip","Los geht's":"Let's go","Willkommen bei CalloutLab":"Welcome to CalloutLab","So fängst du an":"How to start","Gut zu wissen":"Good to know",
 "Du lernst Callouts, indem du Ort und Namen verknüpfst. Unter „Lernen“ findest du Karten und Guides, unter „Üben“ verschiedene Quizformen und unter „Spielen“ Wettbewerbe.":"You learn callouts by linking place and name. Under “Learn” you find cards and guides, under “Practice” different quiz types and under “Play” competitions.",
@@ -1164,7 +1372,7 @@ const EN_R=[
 [/^Google Drive: (synchronisiere …|verbunden\. Tippe einmal, dann wird synchronisiert\.|Fehler \((.+)\))$/,"Google Drive: $1"],
 [/^Einmalig einrichten:.*$/,"One-time setup: 1) Create a project at console.cloud.google.com and enable the Google Drive API. 2) Set up the OAuth consent screen (external) and add yourself as a test user. 3) Create an OAuth client ID of type Web application and add this page's address under Authorized JavaScript origins. 4) Paste the client ID below. Data is stored only in a hidden app folder of your Drive (drive.appdata scope), not in your visible files."]
 ];
-function tr(s){const t=s.trim();if(!t)return s;const gm=t.match(/^(Lernen|Üben|Spielen): (.+)$/);if(gm)return s.replace(t,(EN_D[gm[1]]||gm[1])+": "+(EN_D[gm[2]]||gm[2]));if(EN_D[t])return s.replace(t,EN_D[t]);for(const[r,v]of EN_R){if(r.test(t))return s.replace(t,t.replace(r,v))}return s}
+function tr(s){const t=s.trim();if(!t)return s;const gm=t.match(/^(Rank-Push|Lernen|Üben|Spielen): (.+)$/);if(gm)return s.replace(t,(EN_D[gm[1]]||gm[1])+": "+(EN_D[gm[2]]||gm[2]));if(EN_D[t])return s.replace(t,EN_D[t]);for(const[r,v]of EN_R){if(r.test(t))return s.replace(t,t.replace(r,v))}return s}
 if(CFG.lang==="en"){
   document.documentElement.lang="en";document.title="CalloutLab – Learn Valorant callouts";
   const walk=n=>{
